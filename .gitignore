@@ -1,0 +1,23 @@
+# Maven
+target/
+*.jar
+*.war
+
+# Environment
+.env
+*.env
+
+# IDE
+.idea/
+.eclipse/
+*.iml
+*.classpath
+*.project
+.settings/
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
