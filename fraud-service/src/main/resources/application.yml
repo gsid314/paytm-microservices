@@ -1,0 +1,54 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: fraud-service
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/paytm_db}
+    username: ${DB_USER:paytm}
+    password: ${DB_PASS:secret}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true    # add this
+    baseline-version: 0
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: fraud-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+# Fraud thresholds — tune without code changes
+fraud:
+  rules:
+    high-amount-threshold: 50000        # INR — flag single txn above this
+    velocity-max-txns-per-hour: 5       # flag if sender exceeds this in 60 min
+    off-hours-start: 1                  # 1 AM
+    off-hours-end: 5                    # 5 AM
+    new-account-days: 7                 # account age in days considered "new"
+    new-account-amount-threshold: 10000 # INR — flag new account + large txn
+  ml:
+    confirm-threshold: 70.0             # score >= this → CONFIRMED + event emitted
+  velocity-window-hours: 1
+
+logging:
+  level:
+    com.paytm.fraud: DEBUG

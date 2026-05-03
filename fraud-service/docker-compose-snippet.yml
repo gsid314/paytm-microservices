@@ -1,0 +1,28 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  ADD THIS BLOCK to your existing paytm-full/docker-compose.yml
+#  under the `services:` key, after ledger-service (port 8084)
+# ─────────────────────────────────────────────────────────────────────────────
+
+  fraud-service:
+    build: ../fraud-service
+    container_name: paytm-fraud
+    ports:
+      - "8086:8086"
+    environment:
+      DB_URL:          jdbc:postgresql://postgres:5432/paytm_db
+      DB_USER:         paytm
+      DB_PASS:         secret
+      KAFKA_BOOTSTRAP: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - paytm-net
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  Kafka topics used:
+#    Consumes: transaction.completed        (from transaction-service)
+#    Produces: transaction.fraud_confirmed  (consumed by ledger-service)
+# ─────────────────────────────────────────────────────────────────────────────

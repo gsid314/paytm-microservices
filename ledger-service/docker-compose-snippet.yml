@@ -1,0 +1,33 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  ADD THIS BLOCK to your existing paytm-full/docker-compose.yml
+#  under the `services:` key, after transaction-service (port 8083)
+# ─────────────────────────────────────────────────────────────────────────────
+
+  ledger-service:
+    build: ../ledger-service          # path relative to paytm-full/
+    container_name: paytm-ledger
+    ports:
+      - "8084:8084"
+    environment:
+      DB_URL:          jdbc:postgresql://postgres:5432/paytm_db
+      DB_USER:         paytm
+      DB_PASS:         secret
+      KAFKA_BOOTSTRAP: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - paytm-net
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  Kafka topics to create (add to your kafka init or run manually):
+#
+#    kafka-topics.sh --create --topic ledger.posted         --partitions 3 --replication-factor 1
+#    kafka-topics.sh --create --topic transaction.fraud_confirmed --partitions 3 --replication-factor 1
+#
+#  Topics already expected to exist from other services:
+#    wallet.credited          (published by wallet-service)
+#    transaction.completed    (published by transaction-service)
+# ─────────────────────────────────────────────────────────────────────────────
